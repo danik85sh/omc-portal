@@ -14,8 +14,8 @@ services:
         sync: false
       - key: DIRECTOR_EMAILS
         sync: false
-      - key: DATABASE_PATH
-        value: omc.db   # ephemeral on free tier (resets on redeploy/restart)
+      - key: DATABASE_URL
+        sync: false   # paste your free Neon Postgres connection string here
       - key: AI_ENABLED
         value: "1"
       - key: AI_PROVIDER

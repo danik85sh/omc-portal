@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Reports · OMC Portal{% endblock %}
+{% block content %}
+<div class="head-row">
+  <h1>Owner reports</h1>
+</div>
+<nav class="tabs">
+  {% for s in ['pending','approved','converted','closed','all'] %}
+    <a href="{{ url_for('reports', status=s) }}"
+       class="{{ 'active' if status==s }}">{{ s|capitalize }}</a>
+  {% endfor %}
+</nav>
+
+{% if rows %}
+<table class="tbl">
+  <thead><tr><th>Priority</th><th>Type</th><th>Title</th><th>From</th>
+             <th>Status</th><th>Actions</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{% if r['ai_priority'] %}<span class="pri {{ r['ai_priority'] }}">{{ r['ai_priority'] }}</span>{% endif %}</td>
+      <td><span class="tag">{{ category_labels.get(r['category'], r['category']) }}</span></td>
+      <td><a href="{{ url_for('submission', sid=r['id']) }}">{{ r['title'] }}</a></td>
+      <td class="muted small">{{ r['author_email'] or '—' }}</td>
+      <td><span class="status {{ r['status'] }}">{{ r['status'] }}</span></td>
+      <td class="actions">
+        {% if r['status'] != 'converted' %}
+          <form method="post" action="{{ url_for('convert_submission', sid=r['id']) }}" class="inline">
+            <button class="btn small ghost" type="submit">→ Agenda</button></form>
+        {% endif %}
+        {% if not r['shared'] %}
+          <form method="post" action="{{ url_for('approve_submission', sid=r['id']) }}" class="inline">
+            <button class="btn small ghost" type="submit">Share</button></form>
+        {% endif %}
+        {% if r['status'] != 'closed' %}
+          <form method="post" action="{{ url_for('close_submission', sid=r['id']) }}" class="inline">
+            <button class="btn small ghost" type="submit">Close</button></form>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <p class="muted">No {{ status }} reports.</p>
+{% endif %}
+{% endblock %}

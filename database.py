@@ -51,7 +51,7 @@ class PGConn:
         import psycopg2
         from psycopg2.extras import RealDictCursor
         self._dict_cursor = RealDictCursor
-        self.conn = psycopg2.connect(DATABASE_URL)
+        self.conn = psycopg2.connect(DATABASE_URL, connect_timeout=10)
 
     def execute(self, sql, params=()):
         cur = self.conn.cursor(cursor_factory=self._dict_cursor)
@@ -84,4 +84,32 @@ def init(schema):
     else:
         conn.conn.executescript(schema)
         conn.conn.commit()
+    conn.close()
+
+
+def _column_exists(conn, table, column):
+    if IS_PG:
+        row = conn.execute(
+            "SELECT 1 FROM information_schema.columns "
+            "WHERE table_name = ? AND column_name = ?", (table, column)).fetchone()
+        return row is not None
+    rows = conn.execute(f"PRAGMA table_info({table})").fetchall()
+    return any(r["name"] == column for r in rows)
+
+
+def migrate():
+    """Idempotent, dialect-aware column additions for databases created by an
+    earlier version of the app (e.g. an existing Neon database)."""
+    conn = connect()
+    migrations = [
+        ("polls", "audience", "TEXT DEFAULT 'all'"),
+        ("agenda_items", "source_submission_id", "INTEGER"),
+    ]
+    for table, column, decl in migrations:
+        try:
+            if not _column_exists(conn, table, column):
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {decl}")
+                conn.commit()
+        except Exception as exc:  # noqa: BLE001
+            print(f"[db] migrate {table}.{column}: {exc}")
     conn.close()

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ s['title'] }} · OMC Portal{% endblock %}
+{% block content %}
+<a class="muted" href="{{ url_for('reports') }}">← Back to reports</a>
+<section class="card">
+  <h1>{{ s['title'] }}</h1>
+  <p class="meta">
+    <span class="tag">{{ category_labels.get(s['category'], s['category']) }}</span>
+    {% if s['ai_priority'] %}<span class="pri {{ s['ai_priority'] }}">{{ s['ai_priority'] }}</span>{% endif %}
+    <span class="status {{ s['status'] }}">{{ s['status'] }}</span>
+    <span class="muted">·
+      {% if show_author %}{{ s['author_email'] or '—' }}{% else %}an owner{% endif %}
+      · {{ s['created_at'][:16].replace('T', ' ') }}</span>
+  </p>
+
+  {% if is_director and s['ai_point'] %}
+  <div class="ai-box">
+    <strong>🤖 AI analysis</strong>
+    <p><b>Summary:</b> {{ s['ai_summary'] }}</p>
+    <p><b>Suggested agenda point:</b> {{ s['ai_point'] }}</p>
+  </div>
+  {% endif %}
+
+  <h3>Report</h3>
+  <p class="body">{{ s['body'] }}</p>
+</section>
+
+{% if is_director %}
+<section class="card">
+  <h3>Director actions</h3>
+  <div class="btn-row">
+    {% if s['status'] != 'converted' %}
+      <form method="post" action="{{ url_for('convert_submission', sid=s['id']) }}" class="inline">
+        <button class="btn" type="submit">Convert to agenda item</button></form>
+    {% endif %}
+    {% if not s['shared'] %}
+      <form method="post" action="{{ url_for('approve_submission', sid=s['id']) }}" class="inline">
+        <button class="btn ghost" type="submit">Share with owners</button></form>
+    {% else %}
+      <span class="muted small">Shared with owners ✓</span>
+    {% endif %}
+    {% if s['status'] != 'closed' %}
+      <form method="post" action="{{ url_for('close_submission', sid=s['id']) }}" class="inline">
+        <button class="btn ghost" type="submit">Close</button></form>
+    {% endif %}
+  </div>
+  {% if s['agenda_item_id'] %}
+    <p class="muted small">Converted to
+      <a href="{{ url_for('item', item_id=s['agenda_item_id']) }}">agenda item #{{ s['agenda_item_id'] }}</a>.</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

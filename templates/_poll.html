@@ -1,12 +1,15 @@
-{# Renders one poll with a vote form (if open & signed in) and live results. #}
+{# Renders one poll: audience badge, vote form (if eligible & open), results. #}
 <div class="poll">
   <div class="poll-head">
     <h3>{{ pr['poll']['question'] }}</h3>
-    <span class="status {{ 'resolved' if pr['poll']['is_closed'] else 'open' }}">
-      {{ 'closed' if pr['poll']['is_closed'] else 'open' }}</span>
+    <span>
+      {% if pr['poll']['audience'] == 'directors' %}<span class="tag">directors only</span>{% else %}<span class="tag">all members</span>{% endif %}
+      <span class="status {{ 'resolved' if pr['poll']['is_closed'] else 'open' }}">
+        {{ 'closed' if pr['poll']['is_closed'] else 'open' }}</span>
+    </span>
   </div>
 
-  {% if user and not pr['poll']['is_closed'] %}
+  {% if pr['eligible'] and not pr['poll']['is_closed'] %}
     <form method="post" action="{{ url_for('vote', poll_id=pr['poll']['id']) }}" class="vote-form">
       {% for o in pr['options'] %}
         <label class="opt">
@@ -18,8 +21,8 @@
       <button class="btn small" type="submit">
         {{ 'Change vote' if pr['my_vote'] else 'Vote' }}</button>
     </form>
-  {% elif not user %}
-    <p class="muted small"><a href="{{ url_for('login') }}">Sign in</a> to vote.</p>
+  {% elif not pr['eligible'] and not pr['poll']['is_closed'] %}
+    <p class="muted small">This vote is open to directors only.</p>
   {% endif %}
 
   <div class="results">
@@ -33,7 +36,7 @@
     <p class="muted small">{{ pr['total'] }} vote(s) total.</p>
   </div>
 
-  {% if user and user['role'] == 'director' and not pr['poll']['is_closed'] %}
+  {% if user['role'] == 'director' and not pr['poll']['is_closed'] %}
     <form method="post" action="{{ url_for('close_poll', poll_id=pr['poll']['id']) }}">
       <button class="btn small ghost" type="submit">Close poll</button>
     </form>

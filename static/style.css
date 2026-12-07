@@ -83,6 +83,22 @@ fieldset{border:1px solid var(--line);border-radius:8px;margin:.7rem 0}
 .agenda-list li{margin:.5rem 0}
 .inline{display:inline}
 
+.pill{display:inline-block;min-width:1.2rem;text-align:center;background:var(--high);
+  color:#fff;border-radius:999px;font-size:.7rem;padding:0 .35rem;margin-left:.15rem}
+.tabs{display:flex;gap:.3rem;flex-wrap:wrap;margin:.5rem 0 1rem}
+.tabs a{padding:.35rem .8rem;border:1px solid var(--line);border-radius:999px;
+  font-size:.85rem;color:var(--muted)}
+.tabs a.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+.tabs a:hover{text-decoration:none}
+.row-form{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.row-form input{flex:1;min-width:12rem;margin:0}
+.row-form select{width:auto;margin:0}
+.btn-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.actions{display:flex;gap:.3rem;flex-wrap:wrap}
+.actions form{margin:0}
+.btn.danger{background:#fee2e2;color:#991b1b}
+.btn.danger:hover{background:#fecaca}
+
 .poll{padding:.6rem 0;border-top:1px solid var(--line);margin-top:.6rem}
 .poll:first-child{border-top:0;margin-top:0}
 .poll-head{display:flex;justify-content:space-between;align-items:center}

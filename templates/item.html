@@ -5,25 +5,37 @@
 <section class="card">
   <h1>{{ item['title'] }}</h1>
   <p class="meta">
-    <span class="pri {{ item['ai_priority'] }}">{{ item['ai_priority'] }}</span>
-    <span class="tag">{{ item['ai_category'] }}</span>
+    {% if item['ai_priority'] %}<span class="pri {{ item['ai_priority'] }}">{{ item['ai_priority'] }}</span>{% endif %}
+    {% if item['ai_category'] %}<span class="tag">{{ item['ai_category'] }}</span>{% endif %}
     <span class="status {{ item['status'] }}">{{ item['status'] }}</span>
-    <span class="muted">·
-      {% if item['is_anonymous'] %}anonymous{% else %}{{ item['author_email'] or '—' }}{% endif %}
-      · {{ item['created_at'] }}</span>
+    <span class="muted">· {{ item['created_at'] }}</span>
   </p>
 
-  <div class="ai-box">
-    <strong>🤖 AI analysis</strong>
-    <p><b>Summary:</b> {{ item['ai_summary'] }}</p>
-    <p><b>Suggested agenda point:</b> {{ item['ai_point'] }}</p>
-  </div>
+  {% if item['source_submission_id'] %}
+    <p class="muted small">Raised from an owner report.</p>
+  {% endif %}
 
-  <h3>Original message</h3>
+  {% if item['ai_point'] %}
+  <div class="ai-box">
+    <strong>🤖 Suggested discussion point</strong>
+    <p>{{ item['ai_point'] }}</p>
+  </div>
+  {% endif %}
+
+  <h3>Details</h3>
   <p class="body">{{ item['body'] }}</p>
 </section>
 
-{% if user and user['role'] == 'director' %}
+{% if source %}
+<section class="card">
+  <h3>Original report (directors only)</h3>
+  <p class="meta"><span class="tag">{{ category_labels.get(source['category'], source['category']) }}</span>
+     <span class="muted">from {{ source['author_email'] or '—' }}</span></p>
+  <p class="body">{{ source['body'] }}</p>
+</section>
+{% endif %}
+
+{% if user['role'] == 'director' %}
 <section class="card">
   <h3>Director actions</h3>
   <form method="post" action="{{ url_for('item_status', item_id=item['id']) }}">

@@ -9,12 +9,19 @@
 <body>
 <header class="topbar">
   <a class="brand" href="{{ url_for('index') }}">🏢 OMC&nbsp;Portal</a>
+  {% if user %}
   <nav>
     <a href="{{ url_for('agenda') }}">Agenda</a>
     <a href="{{ url_for('meetings') }}">Meetings</a>
     <a href="{{ url_for('polls') }}">Votes</a>
-    <a href="{{ url_for('new_item') }}">Post an item</a>
+    <a href="{{ url_for('reports') }}">Reports{% if user['role']=='director' and pending_count %}
+      <span class="pill">{{ pending_count }}</span>{% endif %}</a>
+    <a href="{{ url_for('submit') }}">Submit a report</a>
+    {% if user['role'] == 'director' %}
+      <a href="{{ url_for('members') }}">Members</a>
+    {% endif %}
   </nav>
+  {% endif %}
   <div class="who">
     {% if user %}
       <span class="badge {{ user['role'] }}">{{ user['role'] }}</span>
@@ -35,6 +42,6 @@
   {% block content %}{% endblock %}
 </main>
 
-<footer class="foot">OMC Portal · owners &amp; directors · free / self-hosted</footer>
+<footer class="foot">OMC Portal · directors &amp; owners · private members' area</footer>
 </body>
 </html>

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Reports · OMC Portal{% endblock %}
+{% block content %}
+<div class="head-row">
+  <h1>Reports</h1>
+  <a class="btn" href="{{ url_for('submit') }}">Submit a report</a>
+</div>
+
+<section class="card">
+  <h2>Your reports</h2>
+  {% if mine %}
+    <table class="tbl">
+      <thead><tr><th>Type</th><th>Title</th><th>Status</th><th>Sent</th></tr></thead>
+      <tbody>
+      {% for r in mine %}
+        <tr>
+          <td><span class="tag">{{ category_labels.get(r['category'], r['category']) }}</span></td>
+          <td><a href="{{ url_for('submission', sid=r['id']) }}">{{ r['title'] }}</a></td>
+          <td><span class="status {{ r['status'] }}">{{ r['status'] }}</span></td>
+          <td class="muted small">{{ r['created_at'][:10] }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">You haven't submitted any reports yet.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Shared with owners</h2>
+  <p class="muted small">Reports the directors have chosen to share with all owners.</p>
+  {% if shared %}
+    <ul class="list">
+      {% for r in shared %}
+        <li><a href="{{ url_for('submission', sid=r['id']) }}">{{ r['title'] }}</a>
+          <span class="tag">{{ category_labels.get(r['category'], r['category']) }}</span></li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">Nothing shared yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

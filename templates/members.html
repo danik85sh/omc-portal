@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Members · OMC Portal{% endblock %}
+{% block content %}
+<h1>Members</h1>
+<p class="muted">Only people on this list can sign in. Add owners by email;
+   they'll be able to request a sign-in link straight away.</p>
+
+<section class="card narrow">
+  <h3>Add a member</h3>
+  <form method="post" action="{{ url_for('add_member') }}" class="row-form">
+    <input type="email" name="email" required placeholder="owner@example.com">
+    <select name="role">
+      <option value="owner">Owner</option>
+      <option value="director">Director</option>
+    </select>
+    <button class="btn" type="submit">Add</button>
+  </form>
+</section>
+
+<section class="card">
+  <table class="tbl">
+    <thead><tr><th>Email</th><th>Role</th><th>Status</th><th>Last sign-in</th>
+               <th>Actions</th></tr></thead>
+    <tbody>
+    {% for m in members %}
+      <tr>
+        <td>{{ m['email'] }}{% if m['email'] == user['email'] %} <span class="muted small">(you)</span>{% endif %}</td>
+        <td><span class="badge {{ m['role'] }}">{{ m['role'] }}</span></td>
+        <td>{% if m['active'] %}<span class="status open">active</span>{% else %}<span class="status rejected">inactive</span>{% endif %}</td>
+        <td class="muted small">{{ (m['last_login'] or '')[:10] or '—' }}</td>
+        <td class="actions">
+          <form method="post" action="{{ url_for('member_role', mid=m['id']) }}" class="inline">
+            <button class="btn small ghost" type="submit">
+              {{ 'Make owner' if m['role']=='director' else 'Make director' }}</button></form>
+          <form method="post" action="{{ url_for('member_active', mid=m['id']) }}" class="inline">
+            <button class="btn small ghost" type="submit">
+              {{ 'Deactivate' if m['active'] else 'Reactivate' }}</button></form>
+          <form method="post" action="{{ url_for('member_remove', mid=m['id']) }}" class="inline"
+                onsubmit="return confirm('Remove {{ m['email'] }}?');">
+            <button class="btn small ghost danger" type="submit">Remove</button></form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

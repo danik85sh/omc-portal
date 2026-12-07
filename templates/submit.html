@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Submit a report · OMC Portal{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Submit a report</h1>
+  <p class="muted">Report an issue, request CCTV footage, or share a suggestion.
+     Your report goes privately to the directors first. Other owners won't see
+     your name — only the directors will, so they can follow up.</p>
+  <form method="post">
+    <label>Type
+      <select name="category">
+        {% for key, label in categories %}
+          <option value="{{ key }}">{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Title
+      <input type="text" name="title" required maxlength="200"
+             placeholder="e.g. Windows not cleaned on Block C">
+    </label>
+    <label>Details
+      <textarea name="body" rows="7" required
+                placeholder="Describe the issue, request or suggestion..."></textarea>
+    </label>
+    <button class="btn" type="submit">Send to directors</button>
+  </form>
+  <p class="muted small">Directors may reply by sharing your report with all
+     owners, or by turning it into an agenda item for the next meeting.</p>
+</section>
+{% endblock %}
