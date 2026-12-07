@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ page['title'] if page else 'CCTV' }} · OMC Portal{% endblock %}
+{% block content %}
+<div class="head-row">
+  <h1>{{ page['title'] if page else 'CCTV' }}</h1>
+  {% if user['role'] == 'director' %}
+    <a class="btn ghost" href="{{ url_for('cctv_edit') }}">Edit</a>
+  {% endif %}
+</div>
+
+<section class="card">
+  {% if page %}
+    <p class="body">{{ page['body'] }}</p>
+    {% if page['updated_at'] and page['updated_by'] != 'system' %}
+      <p class="muted small">Last updated {{ page['updated_at'][:10] }}.</p>
+    {% endif %}
+  {% else %}
+    <p class="muted">No CCTV terms have been set yet.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h3>Request CCTV footage</h3>
+  <p class="muted">Send a request to the directors. Please include the date, time
+     and location, and the reason for your request.</p>
+  <a class="btn" href="{{ url_for('submit', category='cctv') }}">Submit a CCTV request</a>
+</section>
+{% endblock %}

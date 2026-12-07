@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Edit · OMC Portal{% endblock %}
+{% block content %}
+<a class="muted" href="{{ url_for('cctv') }}">← Back</a>
+<section class="card narrow">
+  <h1>Edit CCTV terms</h1>
+  <form method="post">
+    <label>Page title
+      <input type="text" name="title" value="{{ page['title'] if page else 'CCTV — Terms & Conditions' }}">
+    </label>
+    <label>Content
+      <textarea name="body" rows="16">{{ page['body'] if page else '' }}</textarea>
+    </label>
+    <button class="btn" type="submit">Save</button>
+  </form>
+</section>
+{% endblock %}

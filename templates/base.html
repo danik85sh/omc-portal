@@ -11,12 +11,14 @@
   <a class="brand" href="{{ url_for('index') }}">🏢 OMC&nbsp;Portal</a>
   {% if user %}
   <nav>
+    <a href="{{ url_for('updates') }}">Updates</a>
     <a href="{{ url_for('agenda') }}">Agenda</a>
     <a href="{{ url_for('meetings') }}">Meetings</a>
     <a href="{{ url_for('polls') }}">Votes</a>
     <a href="{{ url_for('reports') }}">Reports{% if user['role']=='director' and pending_count %}
       <span class="pill">{{ pending_count }}</span>{% endif %}</a>
-    <a href="{{ url_for('submit') }}">Submit a report</a>
+    <a href="{{ url_for('submit') }}">Submit</a>
+    <a href="{{ url_for('cctv') }}">CCTV</a>
     {% if user['role'] == 'director' %}
       <a href="{{ url_for('members') }}">Members</a>
     {% endif %}

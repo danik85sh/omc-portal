@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Post an update · OMC Portal{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Post an update</h1>
+  <p class="muted">This will be visible to all members on the Updates page and the home page.</p>
+  <form method="post">
+    <label>Category
+      <select name="category">
+        {% for key, label in categories %}
+          <option value="{{ key }}">{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Title
+      <input type="text" name="title" required maxlength="200"
+             placeholder="e.g. Lift maintenance scheduled for 15 Jan">
+    </label>
+    <label>Details
+      <textarea name="body" rows="7" required
+                placeholder="What's happening, when, and anything owners should know..."></textarea>
+    </label>
+    <button class="btn" type="submit">Post update</button>
+  </form>
+</section>
+{% endblock %}

@@ -10,7 +10,7 @@
     <label>Type
       <select name="category">
         {% for key, label in categories %}
-          <option value="{{ key }}">{{ label }}</option>
+          <option value="{{ key }}" {{ 'selected' if preselect == key }}>{{ label }}</option>
         {% endfor %}
       </select>
     </label>

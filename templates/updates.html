@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Updates · OMC Portal{% endblock %}
+{% block content %}
+<div class="head-row">
+  <h1>Updates</h1>
+  {% if user['role'] == 'director' %}
+    <a class="btn" href="{{ url_for('new_update') }}">Post an update</a>
+  {% endif %}
+</div>
+<p class="muted">News on maintenance, improvements and upcoming work across the development.</p>
+
+{% if updates %}
+  {% for up in updates %}
+    <section class="card">
+      <div class="head-row">
+        <h2>{{ up['title'] }}</h2>
+        <span class="tag">{{ update_labels.get(up['category'], up['category']) }}</span>
+      </div>
+      <p class="muted small">{{ up['created_at'][:16].replace('T', ' ') }}</p>
+      <p class="body">{{ up['body'] }}</p>
+      {% if user['role'] == 'director' %}
+        <form method="post" action="{{ url_for('delete_update', uid=up['id']) }}"
+              onsubmit="return confirm('Delete this update?');">
+          <button class="btn small ghost danger" type="submit">Delete</button>
+        </form>
+      {% endif %}
+    </section>
+  {% endfor %}
+{% else %}
+  <p class="muted">No updates yet.</p>
+{% endif %}
+{% endblock %}

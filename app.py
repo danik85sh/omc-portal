@@ -52,6 +52,23 @@ CATEGORIES = [
 ]
 CATEGORY_LABELS = dict(CATEGORIES)
 
+# Update/announcement categories directors can post under. (key, label)
+UPDATE_CATEGORIES = [
+    ("maintenance", "Maintenance"),
+    ("improvement", "Improvement"),
+    ("upcoming", "Upcoming work"),
+    ("general", "General"),
+]
+UPDATE_LABELS = dict(UPDATE_CATEGORIES)
+
+CCTV_TERMS_DEFAULT = (
+    "Replace this text with the OMC's CCTV terms and conditions.\n\n"
+    "Owners can request CCTV footage using the button below. Set out here how "
+    "requests are handled, who may access footage, how long it is retained, and "
+    "any data-protection points relevant to the development. A director can edit "
+    "this page at any time using the Edit button."
+)
+
 # ---------------------------------------------------------------- database
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS members (
@@ -130,6 +147,22 @@ CREATE TABLE IF NOT EXISTS votes (
     created_at TEXT NOT NULL,
     UNIQUE (poll_id, voter_email)
 );
+CREATE TABLE IF NOT EXISTS updates (
+    id INTEGER PRIMARY KEY,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL,
+    category TEXT NOT NULL DEFAULT 'general',
+    author_email TEXT,
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS pages (
+    id INTEGER PRIMARY KEY,
+    key TEXT UNIQUE NOT NULL,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL,
+    updated_at TEXT,
+    updated_by TEXT
+);
 """
 
 
@@ -150,6 +183,21 @@ def init_db():
     database.init(SCHEMA)
     database.migrate()
     seed_directors()
+    seed_pages()
+
+
+def seed_pages():
+    """Create default editable pages (e.g. CCTV terms) if missing."""
+    conn = database.connect()
+    row = conn.execute("SELECT id FROM pages WHERE key = ?", ("cctv_terms",)).fetchone()
+    if not row:
+        conn.execute(
+            "INSERT INTO pages (key, title, body, updated_at, updated_by) "
+            "VALUES (?,?,?,?,?)",
+            ("cctv_terms", "CCTV — Terms & Conditions", CCTV_TERMS_DEFAULT,
+             now(), "system"))
+        conn.commit()
+    conn.close()
 
 
 def seed_directors():
@@ -345,10 +393,13 @@ def index():
     open_items = db.execute(
         "SELECT * FROM agenda_items WHERE status = 'open' "
         "ORDER BY created_at DESC LIMIT 8").fetchall()
+    latest_updates = db.execute(
+        "SELECT * FROM updates ORDER BY created_at DESC LIMIT 4").fetchall()
     polls = [p for p in _polls_with_results(db, u)
              if not p["poll"]["is_closed"]]
-    return render_template("index.html", meetings=meetings,
-                           items=open_items, polls=polls)
+    return render_template("index.html", meetings=meetings, items=open_items,
+                           polls=polls, updates=latest_updates,
+                           update_labels=UPDATE_LABELS)
 
 
 # ---------------------------------------------------------------- agenda
@@ -435,7 +486,9 @@ def submit():
         db.commit()
         flash("Thank you — your report has been sent to the directors.", "ok")
         return redirect(url_for("reports"))
-    return render_template("submit.html", categories=CATEGORIES)
+    preselect = request.args.get("category", "")
+    return render_template("submit.html", categories=CATEGORIES,
+                           preselect=preselect)
 
 
 @app.route("/reports")
@@ -606,6 +659,75 @@ def member_remove(mid):
     db.commit()
     flash(f"Removed {m['email']}.", "ok")
     return redirect(url_for("members"))
+
+
+# ---------------------------------------------------------------- updates
+@app.route("/updates")
+@login_required
+def updates():
+    rows = get_db().execute(
+        "SELECT * FROM updates ORDER BY created_at DESC").fetchall()
+    return render_template("updates.html", updates=rows,
+                           update_labels=UPDATE_LABELS)
+
+
+@app.route("/updates/new", methods=["GET", "POST"])
+@director_required
+def new_update():
+    if request.method == "POST":
+        title = request.form.get("title", "").strip()
+        body = request.form.get("body", "").strip()
+        category = request.form.get("category", "general")
+        if category not in UPDATE_LABELS:
+            category = "general"
+        if not title or not body:
+            flash("Please provide a title and some details.", "error")
+            return redirect(url_for("new_update"))
+        db = get_db()
+        db.execute(
+            "INSERT INTO updates (title, body, category, author_email, created_at) "
+            "VALUES (?,?,?,?,?)",
+            (title, body, category, session["email"], now()))
+        db.commit()
+        flash("Update posted.", "ok")
+        return redirect(url_for("updates"))
+    return render_template("new_update.html", categories=UPDATE_CATEGORIES)
+
+
+@app.route("/updates/<int:uid>/delete", methods=["POST"])
+@director_required
+def delete_update(uid):
+    db = get_db()
+    db.execute("DELETE FROM updates WHERE id = ?", (uid,))
+    db.commit()
+    flash("Update deleted.", "ok")
+    return redirect(url_for("updates"))
+
+
+# ---------------------------------------------------------------- CCTV page
+@app.route("/cctv")
+@login_required
+def cctv():
+    page = get_db().execute(
+        "SELECT * FROM pages WHERE key = ?", ("cctv_terms",)).fetchone()
+    return render_template("cctv.html", page=page)
+
+
+@app.route("/cctv/edit", methods=["GET", "POST"])
+@director_required
+def cctv_edit():
+    db = get_db()
+    page = db.execute("SELECT * FROM pages WHERE key = ?", ("cctv_terms",)).fetchone()
+    if request.method == "POST":
+        title = request.form.get("title", "").strip() or "CCTV — Terms & Conditions"
+        body = request.form.get("body", "").strip()
+        db.execute(
+            "UPDATE pages SET title=?, body=?, updated_at=?, updated_by=? WHERE key=?",
+            (title, body, now(), session["email"], "cctv_terms"))
+        db.commit()
+        flash("CCTV terms updated.", "ok")
+        return redirect(url_for("cctv"))
+    return render_template("edit_page.html", page=page)
 
 
 # ---------------------------------------------------------------- meetings

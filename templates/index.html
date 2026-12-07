@@ -15,6 +15,26 @@
   {% endif %}
 </section>
 
+<section class="card">
+  <div class="head-row">
+    <h2>Latest updates</h2>
+    <a href="{{ url_for('updates') }}">All updates →</a>
+  </div>
+  {% if updates %}
+    <ul class="list">
+      {% for up in updates %}
+        <li>
+          <a href="{{ url_for('updates') }}">{{ up['title'] }}</a>
+          <span class="tag">{{ update_labels.get(up['category'], up['category']) }}</span>
+          <small class="muted">{{ up['created_at'][:10] }}</small>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">No updates yet.</p>
+  {% endif %}
+</section>
+
 <div class="grid">
   <section class="card">
     <h2>Open agenda items</h2>
