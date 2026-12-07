@@ -13,12 +13,13 @@
 
 {% if items %}
 <table class="tbl">
-  <thead><tr><th>Priority</th><th>Item</th><th>Source</th><th>Status</th></tr></thead>
+  <thead><tr><th>Priority</th><th>Item</th><th>Raised</th><th>Source</th><th>Status</th></tr></thead>
   <tbody>
   {% for it in items %}
     <tr>
       <td>{% if it['ai_priority'] %}<span class="pri {{ it['ai_priority'] }}">{{ it['ai_priority'] }}</span>{% else %}—{% endif %}</td>
       <td><a href="{{ url_for('item', item_id=it['id']) }}">{{ it['title'] }}</a></td>
+      <td class="muted small">{{ it['created_at'][:10] }}</td>
       <td>{% if it['source_submission_id'] %}<span class="tag">from a report</span>{% else %}<span class="muted small">directors</span>{% endif %}</td>
       <td><span class="status {{ it['status'] }}">{{ it['status'] }}</span></td>
     </tr>

@@ -13,7 +13,7 @@
 
 {% if rows %}
 <table class="tbl">
-  <thead><tr><th>Priority</th><th>Type</th><th>Title</th><th>From</th>
+  <thead><tr><th>Priority</th><th>Type</th><th>Title</th><th>Raised</th><th>From</th>
              <th>Status</th><th>Actions</th></tr></thead>
   <tbody>
   {% for r in rows %}
@@ -21,6 +21,7 @@
       <td>{% if r['ai_priority'] %}<span class="pri {{ r['ai_priority'] }}">{{ r['ai_priority'] }}</span>{% endif %}</td>
       <td><span class="tag">{{ category_labels.get(r['category'], r['category']) }}</span></td>
       <td><a href="{{ url_for('submission', sid=r['id']) }}">{{ r['title'] }}</a></td>
+      <td class="muted small">{{ r['created_at'][:10] }}</td>
       <td class="muted small">{{ r['author_email'] or '—' }}</td>
       <td><span class="status {{ r['status'] }}">{{ r['status'] }}</span></td>
       <td class="actions">
